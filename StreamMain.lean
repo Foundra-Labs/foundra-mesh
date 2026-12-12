@@ -25,6 +25,13 @@ private structure RetentionRequest where
 
 private def decideRequest (request : Json) : Except String Json := do
   let fields ← request.getObj?
+  if fields.contains "progress" then
+    if fields.size != 1 then throw "ambiguous stream policy request"
+    let progress ← request.getObjVal? "progress"
+    let source ← progress.getObjValAs? Cursor "source"
+    let reader ← progress.getObjValAs? Cursor "reader"
+    let ledger ← progress.getObjValAs? Cursor "ledger"
+    return toJson (classifyProgress source reader ledger)
   if fields.contains "operation" then
     if fields.contains "cursor" || fields.contains "retention" then
       throw "ambiguous policy request"

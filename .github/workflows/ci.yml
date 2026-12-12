@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.22.3'
@@ -42,3 +43,16 @@ jobs:
       - run: python3 scripts/mesh-demo.py
       - run: node stream-demo.mjs
       - run: node scripts/soak.mjs 32
+      - name: Upgrade from v0.2.0 and exercise reader rollback
+        run: python3 scripts/upgrade-check.py
+      - name: Verify an isolated archive of the selected commit
+        run: python3 scripts/verify-release.py HEAD
+      - name: Run production units with disposable accounts and synthetic receipts
+        if: >-
+          github.event_name == 'push' &&
+          github.repository == 'Foundra-Labs/foundra-mesh' &&
+          (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) &&
+          runner.environment == 'github-hosted' && runner.os == 'Linux'
+        env:
+          MESH_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python3 scripts/systemd-drill.py --github-hosted

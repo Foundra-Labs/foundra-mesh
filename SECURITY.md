@@ -16,5 +16,6 @@ Include the affected commit, operating system, tool versions and minimum synthet
 - A relay can observe traffic timing, volume and request patterns. Peers learn connection metadata. Identical copies within a route can be correlated. Padding does not guarantee anonymity. Independent paths improve availability only while at least one can deliver the next valid frame.
 - A compromised endpoint can alter future behavior or roll back state. Keep one authoritative reader and compare checkpoints over an independent authenticated channel. A checkpoint does not attest to an award. Never copy a live SQLite database by itself or combine role directories from unrelated snapshots.
 - The Lean checks cover decision rules under explicit assumptions. Cryptographic implementations, JSON decoding, operating system isolation, storage durability, transport and liveness are outside those proofs.
+- [Progress messages](docs/progress.md) reveal time and positions. They authenticate possession of the shared routing key. Any holder, including a publisher with access to that key, can produce a reply. Challenge expiry limits the time window. Reusing the same challenge allows replay inside it. Never automate retirement or payments from a progress report.
 
 Read the [protocol](docs/protocol.md) and [operator guide](PRIVATE-STREAM.md) before deployment.

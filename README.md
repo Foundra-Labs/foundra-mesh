@@ -1,15 +1,17 @@
 # Foundra Mesh
 
+**v0.3.0-alpha.1** · [Release checks](docs/verify-release.md) · [Upgrade and rollback](docs/upgrade.md) · [Operations](docs/operations.md) · [Lean proofs](docs/proofs.md)
+
 **Deliver signed receipts even when the sender and reader are never online together.** A source encrypts each receipt before it leaves the device. An intermediate peer stores and forwards the encrypted file without a Mesh decryption key. The reader verifies the next frame and records the result locally.
 
-The first supported stream is a Foundra Proof of Engagement SDK trial completion. Mesh can operate without a hosted broker, cloud account, public blockchain or AI service. This [MIT-licensed](LICENSE) release targets single-writer deployments. Start with synthetic data and review the [deployment qualification checklist](docs/operations.md#qualify-a-deployment) before using sensitive receipts.
+The first supported stream is a Foundra Proof of Engagement SDK trial completion. Mesh can operate without a hosted broker, cloud account, public blockchain or AI service. This [MIT-licensed](LICENSE) alpha targets controlled deployments with a single trusted source and one authoritative reader. Start with synthetic data. Review the [deployment qualification checklist](docs/operations.md#qualify-a-deployment) before using sensitive receipts.
 
 ## Run a three-peer demo
 
 On Linux x86-64, start with Git, [Node.js 24.22.3](https://nodejs.org/dist/v24.22.3/), Python 3.10+, [Elan](https://github.com/leanprover/elan) and a C toolchain. Elan reads the pinned Lean 4.36.0 toolchain. No npm packages or Python packages are required.
 
 ```sh
-git clone https://github.com/Foundra-Labs/foundra-mesh.git
+git clone --branch v0.3.0-alpha.1 https://github.com/Foundra-Labs/foundra-mesh.git
 cd foundra-mesh
 python3 scripts/install-tools.py "$PWD/.mesh-bin"
 export PATH="$PWD/.mesh-bin:$PATH"
@@ -53,6 +55,8 @@ An award is a local database record. External payments and other effects need th
 | Serve ciphertext from independent HTTPS hosts | [Caddy and rsync deployment](deploy/README.md) |
 | Run the publisher and reader on Linux | [systemd services](deploy/systemd/README.md) |
 | Monitor lag, disk usage and key rotation | [Operations guide](docs/operations.md) |
+| Compare two hosts without moving keys or databases | [Authenticated progress comparison](docs/progress.md) |
+| Rehearse a service interruption | [systemd drill](docs/systemd-drill.md) |
 | Check offline state or recover a reader | [Health checks](docs/health.md) and [backup drill](docs/recovery.md) |
 | Integrate an issuer or check the binary format | [Protocol and trust boundaries](docs/protocol.md) |
 
@@ -69,9 +73,13 @@ node --test
 python3 scripts/mesh-demo.py
 node stream-demo.mjs
 node scripts/soak.mjs 100
+python3 scripts/upgrade-check.py
+python3 scripts/verify-release.py HEAD
 ```
 
-[ProofOfEngagement.lean](ProofOfEngagement.lean) contains seven public theorems about receipt redemption. [PrivateStream.lean](PrivateStream.lean) adds fourteen covering frame admission, failover, crash recovery, checkpoint consistency and retention. The running service calls these decision functions through [StreamMain.lean](StreamMain.lean). The proofs assume correct inputs from cryptography, clocks and storage. The tests exercise these boundaries, including a real process kill between commits.
+The last two commands require a Git checkout with history. [ProofOfEngagement.lean](ProofOfEngagement.lean) contains seven public theorems about receipt redemption. [PrivateStream.lean](PrivateStream.lean) adds nineteen covering frame admission, failover, crash recovery, checkpoint comparison and retention. The running service calls these decision functions through [StreamMain.lean](StreamMain.lean). The proofs assume correct inputs from cryptography, clocks and storage. The tests exercise these boundaries, including a real process kill between commits.
+
+For Solana applications, an [optional LiteSVM example](PRIVATE-STREAM.md#optional-local-receipt-anchor-check) uses [Foundra Receipt Anchor](https://github.com/Foundra-Labs/receipt_anchor) to seal the hash of a final checkpoint. The receipts stay off-chain. Mesh makes no claim about a live deployment of that program.
 
 ## Contribute
 

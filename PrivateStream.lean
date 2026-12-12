@@ -76,6 +76,54 @@ theorem checkpoint_retry_allowed (accepted : admit cursor frame = some next) :
   obtain ⟨_, _, step, _, rfl⟩ := admit_iff.mp accepted
   simp [canAdvance_iff, step]
 
+inductive Progress where
+  | caught_up
+  | behind
+  | retry_required
+  | diverged
+  deriving ToJson
+
+/-- Monitoring compares keyed checkpoint tags. At unequal positions the tags
+    cannot establish a shared history. Only delivery can verify the next link. -/
+def classifyProgress (source reader ledger : Cursor) : Progress :=
+  if ledger = reader then
+    if source = reader then .caught_up
+    else if source.position > reader.position then .behind
+    else .diverged
+  else if ledger.position = reader.position + 1 ∧
+      (source.position > ledger.position ∨ source = ledger) then .retry_required
+  else .diverged
+
+theorem progress_caught_up_iff :
+    classifyProgress source reader ledger = .caught_up ↔
+      source = reader ∧ ledger = reader := by
+  unfold classifyProgress
+  grind
+
+theorem progress_behind_iff :
+    classifyProgress source reader ledger = .behind ↔
+      ledger = reader ∧ source.position > reader.position := by
+  unfold classifyProgress
+  grind
+
+theorem progress_retry_required_iff :
+    classifyProgress source reader ledger = .retry_required ↔
+      ledger.position = reader.position + 1 ∧ (source.position > ledger.position ∨ source = ledger) := by
+  unfold classifyProgress
+  grind
+
+theorem progress_source_ledger_conflict (source reader ledger : Cursor)
+    (same : source.position = ledger.position) (conflict : source.digest ≠ ledger.digest) :
+    classifyProgress source reader ledger = .diverged := by
+  unfold classifyProgress
+  grind
+
+theorem progress_reader_ahead (source reader ledger : Cursor)
+    (ahead : reader.position > source.position) :
+    classifyProgress source reader ledger = .diverged := by
+  unfold classifyProgress
+  grind
+
 /-- Inclusive last removable position. Frames start at one, so zero removes
     nothing. All three checkpoints must agree on both position and digest. -/
 def retentionCutoff (source reader ledger : Cursor) (keep : Nat) : Nat :=

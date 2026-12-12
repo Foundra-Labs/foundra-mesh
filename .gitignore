@@ -1,6 +1,7 @@
 # Local builds and tools
 .lake/
 .mesh-bin/
+.mesh-stage-*/
 node_modules/
 __pycache__/
 *.pyc
@@ -38,3 +39,5 @@ context.json
 event.json
 receipt.json
 signed-receipt.json
+mesh-challenge.json
+mesh-answer.json

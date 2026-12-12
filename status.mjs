@@ -1,19 +1,8 @@
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { FRAME_BYTES } from './lib/frame.mjs';
 import { lifecycle, rotationDue } from './lib/lifecycle.mjs';
 import { freeSpace } from './lib/space.mjs';
-import { loadCursor } from './lib/state.mjs';
-
-function snapshot(path, inspect) {
-  const db = new DatabaseSync(path, { readOnly: true });
-  try {
-    db.exec('PRAGMA busy_timeout = 3000; BEGIN');
-    return inspect(db, loadCursor(db));
-  } finally {
-    db.close();
-  }
-}
+import { snapshot } from './lib/state.mjs';
 
 function sourceProgress(db, { position }) {
   const state = lifecycle(db);

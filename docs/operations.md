@@ -13,6 +13,8 @@ The split deployment uses fixed frame keys. The [paired pilot](../PRIVATE-STREAM
 
 ## Monitor without a central service
 
+For separate machines, use the [authenticated progress comparison](progress.md). It checks three positions and their keyed tags while the databases and routing keys stay on their own hosts. Use a fresh challenge per sample. Treat it as a monitoring signal only.
+
 These commands are local snapshots. Run them on the corresponding host using the worker account. SQLite may maintain normal WAL sidecars. The output contains operational counts and free space. Keep it private because counts reveal activity. There is no externally listening status endpoint.
 
 ```sh
@@ -58,6 +60,12 @@ Before switching a real stream, record acceptance criteria with the operator and
 - Stop A, check B delivery, then reverse. Pause both paths and confirm the reader holds. Restore just one and confirm complete catch-up and an unchanged count on retries. Exercise a [restore](recovery.md) against independent records.
 - Review privacy and key management with the people responsible for the data. Arrange independent review for sensitive workloads. Resolve findings before accepting live data.
 
-## Upgrade from v0.1.0
+## Provisioning and restart
 
-The v0.2.0 release keeps the v1 wire format and SQLite schema. Pause submissions and stop workers. Save a consistent snapshot and the currently deployed code. Build the new checkout separately, run `node doctor.mjs runtime` and check both stopped roles. Compare checkpoints, switch the workers, then test an agreed heartbeat and both delivery paths before resuming submissions. If reverting the code, keep the latest consistent state. Restoring an older outbox or ledger on its own can lose progress or duplicate external effects.
+Use a trusted, existing parent directory on a local filesystem. Issuer setup and paired stream setup each prepare their own private sibling staging directory, synchronize files and directories, then rename the completed tree into place. Use a new target for each operation. A failure before publication normally removes only that attempt's staging tree. A sudden process exit can leave a private `.mesh-stage-*` directory. Keep it out of exports and treat it as sensitive until an administrator reviews it. If synchronizing the parent fails after the rename, inspect the existing complete target before retrying.
+
+Issuer setup and stream setup are separate transactions. If a first pilot startup stops after creating the issuer, preserve that directory. Never recreate missing role directories in a stream that may already have processed data. Restore from an independently verified [backup](recovery.md).
+
+## Upgrade from v0.2.0
+
+This alpha retains the v1 wire format and SQLite schema. Run the [upgrade and rollback exercise](upgrade.md) first. Pause submissions and stop workers. Save a consistent snapshot and the currently deployed code. Build the new checkout separately, run `node doctor.mjs runtime` and check both stopped roles. Compare checkpoints, switch the workers, then test an agreed heartbeat and both delivery paths before resuming submissions. If reverting the code, keep the latest consistent state. Restoring an older outbox or ledger on its own can lose progress or duplicate external effects.

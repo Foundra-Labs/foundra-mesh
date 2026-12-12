@@ -1,7 +1,8 @@
 import { createPrivateKey, createPublicKey, generateKeyPairSync } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createReadStream, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { provisionDirectory } from './lib/provision.mjs';
 import {
   domain, parseJson, readTrust, requireFields, signReceipt, validateTrust,
 } from './lib/receipt.mjs';
@@ -31,17 +32,13 @@ export async function createIssuer(dir, context) {
   });
   if (Buffer.byteLength(JSON.stringify(context)) > limit) throw new Error('Context too large.');
 
-  const options = { flag: 'wx', mode: 0o600, flush: true };
-  await mkdir(dir, { mode: 0o700 });
-  try {
+  return provisionDirectory(dir, staging => {
+    const options = { flag: 'wx', mode: 0o600 };
     const pem = privateKey.export({ type: 'pkcs8', format: 'pem' });
-    await writeFile(join(dir, 'issuer.pem'), pem, options);
-    await writeFile(join(dir, 'trust.json'), JSON.stringify(trust) + '\n', options);
-  } catch (error) {
-    await rm(dir, { recursive: true, force: true });
-    throw error;
-  }
-  return { status: 'initialized' };
+    writeFileSync(join(staging, 'issuer.pem'), pem, options);
+    writeFileSync(join(staging, 'trust.json'), JSON.stringify(trust) + '\n', options);
+    return { status: 'initialized' };
+  });
 }
 
 export async function signEvent(dir, bytes) {

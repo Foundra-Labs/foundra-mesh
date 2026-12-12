@@ -15,7 +15,11 @@ node --test
 python3 scripts/mesh-demo.py
 node stream-demo.mjs
 node scripts/soak.mjs 32
+python3 scripts/upgrade-check.py
+python3 scripts/systemd-drill.py --check
 ```
+
+The [upgrade check](docs/upgrade.md) needs the v0.2.0 Git history. After committing, run `python3 scripts/verify-release.py HEAD` to check the exact committed files. The live [systemd drill](docs/systemd-drill.md) runs only on disposable GitHub-hosted Ubuntu runners on trusted project pushes.
 
 Do not commit local roles, mirrors, archives or executables. Review `git diff --cached` for unintended data before committing. For sensitive reports, follow [SECURITY.md](SECURITY.md).
 
