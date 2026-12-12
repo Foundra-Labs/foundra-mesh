@@ -57,8 +57,8 @@ Before switching a real stream, record acceptance criteria with the operator and
 
 - Run `python3 scripts/check-proofs.py`, `node --test`, both demos and the [local workload](soak.md) on the candidate release. Review the [proof boundary](proofs.md) and [security assumptions](../SECURITY.md).
 - Use the intended hosts and delivery paths. Measure sustained throughput, peak backlog, disk consumption, catch-up rate and delay relative to receipt expiry. Confirm the normal reader reaches each heartbeat within your agreed time.
-- Stop A, check B delivery, then reverse. Pause both paths and confirm the reader holds. Restore just one and confirm complete catch-up and an unchanged count on retries. Exercise a [restore](recovery.md) against independent records.
-- Review privacy and key management with the people responsible for the data. Arrange independent review for sensitive workloads. Resolve findings before accepting live data.
+- Stop A, check B delivery, then reverse. Pause both paths and confirm the reader holds. Restore just one and confirm complete catch-up and an unchanged count on retries. For two HTTPS relays, run the [multi-host drill](multi-host.md). Exercise a [restore](recovery.md) against independent records.
+- Review privacy and key management with the people responsible for the data. Complete the [independent security review](independent-review.md) for sensitive workloads. Resolve findings before accepting live data.
 
 ## Provisioning and restart
 
