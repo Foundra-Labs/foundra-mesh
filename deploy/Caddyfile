@@ -1,0 +1,26 @@
+{
+	admin off
+	persist_config off
+	auto_https disable_redirects
+}
+
+{$RELAY_HOST} {
+	bind {$RELAY_BIND:0.0.0.0}
+	root * {$RELAY_ROOT:/srv/poe/objects}
+	header {
+		Cache-Control "no-store"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+	@object {
+		method GET HEAD
+		path_regexp ^/[0-9a-f]{64}$
+	}
+	handle @object {
+		file_server
+	}
+	handle {
+		respond 404
+	}
+}

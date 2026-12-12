@@ -1,0 +1,13 @@
+name = "foundra-mesh"
+version = "0.1.0"
+defaultTargets = ["meshPolicy"]
+
+[[lean_lib]]
+name = "ProofOfEngagement"
+
+[[lean_lib]]
+name = "PrivateStream"
+
+[[lean_exe]]
+name = "meshPolicy"
+root = "StreamMain"
