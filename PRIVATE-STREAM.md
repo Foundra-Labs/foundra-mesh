@@ -21,6 +21,8 @@ flowchart LR
   D --> R
 ```
 
+For continuous operation, see [live monitoring and rollout](docs/operations.md), [offline health checks](docs/health.md), [systemd services](deploy/systemd/README.md) and [restore instructions](docs/recovery.md).
+
 ## Build and rehearse
 
 Run the examples in Bash from the repository root. Start with the [build prerequisites](README.md#run-a-three-peer-demo). The core uses Node.js 24.22.3 with OpenSSL 3.5 and built-in SQLite, Lean 4.36.0 with Lake, and age and age-keygen 1.4.0. The pilot and two-relay demo use Caddy 2.11.9. The peer demo uses Python 3.10+ and Syncthing 2.2.0.
@@ -32,12 +34,11 @@ python3 scripts/install-tools.py "$PWD/.mesh-bin"
 export PATH="$PWD/.mesh-bin:$PATH"
 ```
 
-Build the single `meshPolicy` executable, replay the proofs and run the local checks.
+Build the single `meshPolicy` executable, replay the proofs and run the local checks. The HTTPS test uses OpenSSL 3 and a temporary certificate.
 
 ```sh
-lake build
-lake env leanchecker ProofOfEngagement
-lake env leanchecker PrivateStream
+python3 scripts/check-proofs.py
+node doctor.mjs runtime
 node --test
 node stream-demo.mjs
 python3 scripts/mesh-demo.py
@@ -125,6 +126,7 @@ node stream.mjs receive /private/reader - /mnt/carrier/export-b
 | `heartbeat` | The empty slot advanced the reader. Heartbeats can support a regular cadence when scheduled by the issuer. |
 | `No verified next frame. Cursor held.` | Check whether the source has advanced. Compare the correct export and route, and look for a missing position. An idle source and a withheld tail can look identical. |
 | `reader_blocked` or a ledger mismatch | Check clock, keys, trust and the paired reader databases. Resolve the local failure before retrying. |
+| `route_degraded` or `route_responsive` | Inspect the transport. While A is degraded a continuous follower prefers B for up to 30 seconds, with immediate fallback to A when B has no verified frame. |
 | `publication_blocked` | Check the export and disk. Recover missing copies from the retained outbox. Review conflicting files before retrying. |
 
 ## Optional continuous pilot

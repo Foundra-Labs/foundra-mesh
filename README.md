@@ -2,7 +2,7 @@
 
 **Deliver signed receipts even when the sender and reader are never online together.** A source encrypts each receipt before it leaves the device. An intermediate peer stores and forwards the encrypted file without a Mesh decryption key. The reader verifies the next frame and records the result locally.
 
-The first supported stream is a Foundra Proof of Engagement SDK trial completion. Mesh can operate without a hosted broker, cloud account, public blockchain or AI service. It is an experimental, single-writer reference implementation under the [MIT license](LICENSE).
+The first supported stream is a Foundra Proof of Engagement SDK trial completion. Mesh can operate without a hosted broker, cloud account, public blockchain or AI service. This [MIT-licensed](LICENSE) release targets single-writer deployments. Start with synthetic data and review the [deployment qualification checklist](docs/operations.md#qualify-a-deployment) before using sensitive receipts.
 
 ## Run a three-peer demo
 
@@ -51,19 +51,24 @@ An award is a local database record. External payments and other effects need th
 | Stop two HTTP relays and finish from a disk copy | `node stream-demo.mjs` |
 | Run a local service with rotation, submit an event or check the award count | [Operator guide](PRIVATE-STREAM.md) |
 | Serve ciphertext from independent HTTPS hosts | [Caddy and rsync deployment](deploy/README.md) |
+| Run the publisher and reader on Linux | [systemd services](deploy/systemd/README.md) |
+| Monitor lag, disk usage and key rotation | [Operations guide](docs/operations.md) |
+| Check offline state or recover a reader | [Health checks](docs/health.md) and [backup drill](docs/recovery.md) |
 | Integrate an issuer or check the binary format | [Protocol and trust boundaries](docs/protocol.md) |
 
 **Privacy limits.** Timing, traffic volume, device addresses and peer relationships can still be observed. An operator can delay delivery by withholding the next object. Use independent routes and compare checkpoints over a separately authenticated channel. Compromised endpoints can expose plaintext. The issuer signature is classical, and retained keys do not provide forward secrecy. Read [SECURITY.md](SECURITY.md) before using real data.
 
 ## Verify the implementation
 
+Use OpenSSL 3 for the local HTTPS certificate test. The [proof checker](docs/proofs.md) rebuilds the policy, replays both Lean modules and checks the exact axiom set of each public theorem. The [soak exercise](docs/soak.md) tests catch-up across outages, retries and key changes.
+
 ```sh
-lake build
-lake env leanchecker -v ProofOfEngagement
-lake env leanchecker -v PrivateStream
+python3 scripts/check-proofs.py
+node doctor.mjs runtime
 node --test
 python3 scripts/mesh-demo.py
 node stream-demo.mjs
+node scripts/soak.mjs 100
 ```
 
 [ProofOfEngagement.lean](ProofOfEngagement.lean) contains seven public theorems about receipt redemption. [PrivateStream.lean](PrivateStream.lean) adds fourteen covering frame admission, failover, crash recovery, checkpoint consistency and retention. The running service calls these decision functions through [StreamMain.lean](StreamMain.lean). The proofs assume correct inputs from cryptography, clocks and storage. The tests exercise these boundaries, including a real process kill between commits.

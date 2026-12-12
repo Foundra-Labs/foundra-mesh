@@ -1,5 +1,6 @@
 import { append, checkpoint, initialize, mirror, receive } from './lib/stream.mjs';
 import { MAX_RECEIPT } from './lib/frame.mjs';
+import { checkRoutes } from './lib/mirror.mjs';
 import { followContinuously, publishContinuously } from './lib/workers.mjs';
 
 process.umask(0o077);
@@ -57,11 +58,16 @@ const commands = {
 
 const safeErrors = new Set([
   'No verified next frame. Cursor held.',
+  'Enable at least one route.',
+  'Invalid route configuration.',
+  'Use a plain HTTPS base URL or loopback HTTP.',
   'Use a dedicated mirror directory.',
   'Mirror object conflict.',
   'Award ledger and reader checkpoints diverge.',
   'Receipt did not pass redemption policy.',
   'Source receipt rejected.',
+  'Source free space below configured minimum.',
+  'Invalid MESH_MIN_FREE_BYTES.',
   'Key rotation required.',
   'age operation failed.',
   'Lean policy executable is missing. Run `lake build`.',
@@ -73,6 +79,7 @@ if (!Object.hasOwn(commands, action) || args.length !== commands[action].length)
   process.exitCode = 2;
 } else {
   try {
+    if (action === 'follow' || action === 'receive') checkRoutes(args[1], args[2]);
     const result = await commands[action](...args);
     process.stdout.write(Buffer.isBuffer(result) ? result : JSON.stringify(result) + '\n');
   } catch (error) {

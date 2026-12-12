@@ -112,6 +112,7 @@ if (!actions.includes(action) || !directory || (action !== 'configure' && extra.
     const messages = [
       'Expected a private owner-only directory.', 'Choose a shorter private path.',
       'Source receipt rejected.', 'Input too large.',
+      'Source free space below configured minimum.', 'Invalid MESH_MIN_FREE_BYTES.',
       'Invalid lifecycle policy.',
     ];
     if (messages.includes(error.message)) console.error(error.message);

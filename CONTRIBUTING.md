@@ -6,15 +6,15 @@ Start with the [quickstart](README.md). Use temporary directories and freshly ge
 
 1. Describe the user-visible behavior and the failure case your change addresses. For wire or on-disk changes, explain how an older reader will behave.
 2. Add a small test with synthetic data. Keep logs free of receipt fields, peer identifiers and paths to private state.
-3. Run the same checks as [CI](.github/workflows/ci.yml) from the project root with the tools on your path.
+3. Run these checks from the project root with the tools and OpenSSL 3 on your path. [CI](.github/workflows/ci.yml) also validates the Caddy and systemd configurations on Ubuntu.
 
 ```sh
-lake build
-lake env leanchecker -v ProofOfEngagement
-lake env leanchecker -v PrivateStream
+python3 scripts/check-proofs.py
+node doctor.mjs runtime
 node --test
 python3 scripts/mesh-demo.py
 node stream-demo.mjs
+node scripts/soak.mjs 32
 ```
 
 Do not commit local roles, mirrors, archives or executables. Review `git diff --cached` for unintended data before committing. For sensitive reports, follow [SECURITY.md](SECURITY.md).

@@ -1,0 +1,37 @@
+[Unit]
+Description=Foundra Mesh receipt reader
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+User=mesh-reader
+Group=mesh-reader
+UMask=0077
+StateDirectory=foundra-mesh-reader
+StateDirectoryMode=0700
+Environment=PATH=/opt/foundra-mesh/.mesh-bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/etc/foundra-mesh/reader.env
+ExecStartPre=/usr/bin/test -n ${MESH_ROUTE_A}
+ExecStartPre=/usr/bin/test -n ${MESH_ROUTE_B}
+ExecStartPre=/usr/bin/test -s /var/lib/foundra-mesh-reader/stream.sqlite
+ExecStartPre=/usr/bin/test -s /var/lib/foundra-mesh-reader/awards.sqlite
+ExecStartPre=/usr/bin/test -x /opt/foundra-mesh/.lake/build/bin/meshPolicy
+ExecStartPre=/usr/bin/test -x /opt/foundra-mesh/.mesh-bin/age
+ExecStart=/usr/bin/env node /opt/foundra-mesh/stream.mjs follow /var/lib/foundra-mesh-reader ${MESH_ROUTE_A} ${MESH_ROUTE_B}
+
+Restart=on-failure
+RestartSec=5s
+KillMode=mixed
+TimeoutStopSec=60s
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

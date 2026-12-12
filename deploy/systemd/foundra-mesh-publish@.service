@@ -1,0 +1,32 @@
+[Unit]
+Description=Foundra Mesh local publisher for route %i
+
+[Service]
+Type=exec
+User=mesh-source
+Group=mesh-source
+UMask=0077
+StateDirectory=foundra-mesh-source foundra-mesh-export-%i
+StateDirectoryMode=0700
+Environment=PATH=/opt/foundra-mesh/.mesh-bin:/usr/local/bin:/usr/bin:/bin
+ExecStartPre=/usr/bin/test -s /var/lib/foundra-mesh-source/stream.sqlite
+ExecStartPre=/usr/bin/test -r /var/lib/foundra-mesh-source/routing.key
+ExecStart=/usr/bin/env node /opt/foundra-mesh/stream.mjs publish /var/lib/foundra-mesh-source %i /var/lib/foundra-mesh-export-%i
+
+Restart=on-failure
+RestartSec=5s
+KillMode=mixed
+TimeoutStopSec=60s
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateNetwork=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+# Publishing reads existing ciphertext and derives filenames without signing new frames.
+InaccessiblePaths=-/var/lib/foundra-mesh-source/ed25519.pem -/var/lib/foundra-mesh-source/ml-dsa-65.pem -/var/lib/foundra-mesh-source/epochs
+
+[Install]
+WantedBy=multi-user.target
