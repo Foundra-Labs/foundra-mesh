@@ -6,6 +6,8 @@
 
 The first supported stream is a Foundra Proof of Engagement SDK trial completion. Mesh can operate without a hosted broker, cloud account, public blockchain or AI service. This [MIT-licensed](LICENSE) alpha targets controlled deployments with a single trusted source and one authoritative reader. Start with synthetic data. Review the [deployment qualification checklist](docs/operations.md#qualify-a-deployment) before using sensitive receipts.
 
+**Sensitive deployments remain on hold.** Complete the [independent security review](docs/independent-review.md) and [multi-host qualification](docs/multi-host.md) for the intended release and environment first.
+
 ## Run a three-peer demo
 
 On Linux x86-64, start with Git, [Node.js 24.22.3](https://nodejs.org/dist/v24.22.3/), Python 3.10+, [Elan](https://github.com/leanprover/elan) and a C toolchain. Elan reads the pinned Lean 4.36.0 toolchain. No npm packages or Python packages are required.
@@ -56,6 +58,7 @@ An award is a local database record. External payments and other effects need th
 | Run the publisher and reader on Linux | [systemd services](deploy/systemd/README.md) |
 | Monitor lag, disk usage and key rotation | [Operations guide](docs/operations.md) |
 | Compare two hosts without moving keys or databases | [Authenticated progress comparison](docs/progress.md) |
+| Check HTTPS failover and recovery on separate machines | [Multi-host drill](docs/multi-host.md) |
 | Rehearse a service interruption | [systemd drill](docs/systemd-drill.md) |
 | Check offline state or recover a reader | [Health checks](docs/health.md) and [backup drill](docs/recovery.md) |
 | Integrate an issuer or check the binary format | [Protocol and trust boundaries](docs/protocol.md) |

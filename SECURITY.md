@@ -1,6 +1,6 @@
 # Security policy
 
-Foundra Mesh is experimental. It has no independent security audit. Use synthetic events for evaluation. Review the trust assumptions and failure modes before handling sensitive data.
+Foundra Mesh is experimental. It has no independent security audit. Use synthetic events for evaluation. Before handling sensitive data, complete the [independent review](docs/independent-review.md), resolve findings and [qualify the actual deployment](docs/operations.md#qualify-a-deployment).
 
 ## Reporting a concern
 
